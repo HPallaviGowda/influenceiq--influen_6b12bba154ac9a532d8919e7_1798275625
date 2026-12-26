@@ -1,0 +1,41 @@
+<template>
+    <div class="chart-wrapper">
+        <template lwc:if={errorMessage}>
+            <div class="state-box slds-p-around_medium slds-text-align_center" role="alert">
+                <lightning-icon
+                    icon-name="utility:error"
+                    alternative-text="Chart error"
+                    variant="error"
+                    size="small"
+                    class="slds-m-bottom_x-small"
+                ></lightning-icon>
+                <p class="slds-text-color_error slds-text-body_small">{errorMessage}</p>
+            </div>
+        </template>
+
+        <template lwc:elseif={isLoading}>
+            <div class="state-box slds-is-relative" style={containerStyle}>
+                <lightning-spinner alternative-text="Loading chart library" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:elseif={showEmptyState}>
+            <div class="state-box slds-p-around_medium slds-text-align_center" style={containerStyle}>
+                <lightning-icon
+                    icon-name="utility:chart"
+                    alternative-text="No chart data"
+                    size="small"
+                    class="slds-m-bottom_x-small empty-icon"
+                ></lightning-icon>
+                <p class="slds-text-color_weak slds-text-body_small">{emptyMessage}</p>
+            </div>
+        </template>
+
+        <div
+            class={canvasContainerClass}
+            style={containerStyle}
+            lwc:dom="manual"
+            data-id="chart-container"
+        ></div>
+    </div>
+</template>

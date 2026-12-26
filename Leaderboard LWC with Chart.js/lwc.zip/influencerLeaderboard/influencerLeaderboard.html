@@ -1,0 +1,149 @@
+<template>
+    <lightning-card title="Influencer Leaderboard" icon-name="standard:groups">
+        <div slot="actions">
+            <lightning-button
+                label={sortButtonLabel}
+                icon-name={sortButtonIcon}
+                onclick={handleToggleSort}
+                class="slds-m-right_x-small"
+            ></lightning-button>
+            <lightning-button
+                label="Clear Filters"
+                icon-name="utility:clear"
+                onclick={handleClearFilters}
+            ></lightning-button>
+        </div>
+
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <!-- Filter Bar -->
+            <div class="slds-grid slds-wrap slds-gutters_x-small slds-m-bottom_medium filter-bar">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12 slds-m-bottom_x-small">
+                    <lightning-input
+                        type="search"
+                        label="Search"
+                        placeholder="Search name or handle..."
+                        value={searchInput}
+                        onchange={handleSearchChange}
+                    ></lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_3-of-12 slds-m-bottom_x-small">
+                    <lightning-combobox
+                        label="Niche"
+                        value={selectedNiche}
+                        options={nicheOptions}
+                        onchange={handleNicheChange}
+                    ></lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_3-of-12 slds-m-bottom_x-small">
+                    <lightning-combobox
+                        label="Tier"
+                        value={selectedTier}
+                        options={tierOptions}
+                        onchange={handleTierChange}
+                    ></lightning-combobox>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-12 slds-m-bottom_x-small">
+                    <lightning-input
+                        type="number"
+                        label="Min Score"
+                        min="0"
+                        max="100"
+                        step="1"
+                        placeholder="0"
+                        value={minScore}
+                        onchange={handleMinScoreChange}
+                    ></lightning-input>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <template lwc:if={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <!-- Loading State -->
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative loading-box">
+                    <lightning-spinner alternative-text="Loading leaderboard" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Table -->
+            <template lwc:elseif={hasRows}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+                    Showing <strong>{filteredRows.length}</strong> influencer(s)
+                </p>
+                <div class="slds-scrollable_x table-wrap">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col" class="col-rank">Rank</th>
+                                <th scope="col">Influencer</th>
+                                <th scope="col">Handle</th>
+                                <th scope="col">Niche</th>
+                                <th scope="col" class="slds-text-align_right">Followers</th>
+                                <th scope="col" class="col-score">InfluenceIQ Score</th>
+                                <th scope="col">Tier</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={filteredRows} for:item="row">
+                                <tr key={row.id}>
+                                    <td class="col-rank">
+                                        <span class="rank-pill">#{row.displayRank}</span>
+                                    </td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            data-id={row.id}
+                                            onclick={handleOpenRecord}
+                                            class="slds-button slds-button_reset creator-link"
+                                        >
+                                            {row.name}
+                                        </button>
+                                    </td>
+                                    <td class="slds-text-color_weak">{row.primaryHandle}</td>
+                                    <td>{row.niche}</td>
+                                    <td class="slds-text-align_right">{row.followersFormatted}</td>
+                                    <td class="col-score">
+                                        <div class="score-cell">
+                                            <span class="score-number">{row.scoreFormatted}</span>
+                                            <div class="score-track">
+                                                <div class="score-fill" style={row.scoreBarStyle}></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class={row.tierBadgeClass}>{row.tierLabel}</span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+
+            <!-- Empty State -->
+            <template lwc:else>
+                <div class="empty-state slds-p-around_large slds-text-align_center">
+                    <lightning-icon
+                        icon-name="utility:search"
+                        size="medium"
+                        alternative-text="No influencers found"
+                        class="slds-m-bottom_x-small empty-icon"
+                    ></lightning-icon>
+                    <p class="slds-text-heading_small slds-m-bottom_xx-small">No matching influencers</p>
+                    <p class="slds-text-body_small slds-text-color_weak">
+                        Try clearing filters or lowering the minimum score threshold.
+                    </p>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
