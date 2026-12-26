@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StaticResource xmlns="http://soap.sforce.com/2006/04/metadata">
+    <cacheControl>Public</cacheControl>
+    <contentType>application/zip</contentType>
+    <description>Official Chart.js v4.6.3 minified UMD bundle (chart.umd.min.js) and MIT LICENSE.md for LWS-compatible visualizations in InfluenceIQ Lightning Web Components.</description>
+</StaticResource>

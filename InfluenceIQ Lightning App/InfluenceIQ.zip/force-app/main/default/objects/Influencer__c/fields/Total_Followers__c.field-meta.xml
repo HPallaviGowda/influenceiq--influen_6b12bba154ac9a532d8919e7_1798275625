@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Followers__c</fullName>
+    <description>Sum of followers across all linked social profiles.</description>
+    <label>Total Followers</label>
+    <summarizedField>Social_Profile__c.Followers__c</summarizedField>
+    <summaryForeignKey>Social_Profile__c.Influencer__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

@@ -1,0 +1,190 @@
+<template>
+    <lightning-card title="Top 5 Influencer Recommendations" icon-name="standard:campaign">
+        <div slot="actions">
+            <lightning-button
+                label="Refresh"
+                icon-name="utility:refresh"
+                onclick={handleRefresh}
+                disabled={isBusy}
+            ></lightning-button>
+        </div>
+
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <!-- Campaign Selector (shown when not embedded on a Brand Campaign Record Page) -->
+            <template lwc:if={showCampaignSelector}>
+                <div class="slds-m-bottom_medium selector-box">
+                    <lightning-combobox
+                        name="campaignSelect"
+                        label="Select Brand Campaign"
+                        placeholder="Choose a campaign..."
+                        value={selectedCampaignId}
+                        options={campaignSelectOptions}
+                        onchange={handleCampaignChange}
+                    ></lightning-combobox>
+                </div>
+            </template>
+
+            <!-- Error Banner -->
+            <template lwc:if={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <!-- Campaign Budget Summary Chips -->
+            <template lwc:if={hasCampaignContext}>
+                <div class="slds-grid slds-wrap slds-gutters_x-small slds-m-bottom_medium">
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-m-bottom_x-small">
+                        <div class="meta-chip">
+                            <span class="meta-label">Target Niche</span>
+                            <span class="meta-value">{recommendationData.targetNiche}</span>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-m-bottom_x-small">
+                        <div class="meta-chip">
+                            <span class="meta-label">Total Budget</span>
+                            <span class="meta-value">{formattedBudget}</span>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-m-bottom_x-small">
+                        <div class="meta-chip">
+                            <span class="meta-label">Remaining</span>
+                            <span class="meta-value">{formattedRemainingBudget}</span>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-m-bottom_x-small">
+                        <div class="meta-chip">
+                            <span class="meta-label">Cost Cap / Creator</span>
+                            <span class="meta-value">{formattedCostCap}</span>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Loading Spinner -->
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative loading-box">
+                    <lightning-spinner alternative-text="Finding best influencers" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Prompt to Select a Campaign -->
+            <template lwc:elseif={needsCampaignSelection}>
+                <div class="empty-state slds-p-around_large slds-text-align_center">
+                    <lightning-icon
+                        icon-name="utility:campaign"
+                        size="medium"
+                        alternative-text="Select campaign"
+                        class="slds-m-bottom_x-small empty-icon"
+                    ></lightning-icon>
+                    <p class="slds-text-heading_small slds-m-bottom_xx-small">Select a Brand Campaign</p>
+                    <p class="slds-text-body_small slds-text-color_weak">
+                        Choose a campaign above to see the top five matching influencers.
+                    </p>
+                </div>
+            </template>
+
+            <!-- Recommendations List -->
+            <template lwc:elseif={hasRecommendations}>
+                <div class="slds-grid slds-wrap slds-gutters_small">
+                    <template for:each={recommendedCards} for:item="rec">
+                        <div
+                            key={rec.influencerId}
+                            class="slds-col slds-size_1-of-1 slds-m-bottom_small"
+                        >
+                            <div class="rec-card slds-box slds-p-around_medium">
+                                <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-grid_align-spread">
+                                    <!-- Creator Identity -->
+                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12 slds-m-bottom_x-small">
+                                        <div class="slds-media slds-media_center">
+                                            <div class="slds-media__figure">
+                                                <span class="rank-circle">#{rec.rank}</span>
+                                            </div>
+                                            <div class="slds-media__body">
+                                                <div>
+                                                    <button
+                                                        type="button"
+                                                        data-id={rec.influencerId}
+                                                        onclick={handleOpenInfluencer}
+                                                        class="slds-button slds-button_reset creator-name"
+                                                    >
+                                                        {rec.name}
+                                                    </button>
+                                                    <span class={rec.tierBadgeClass}>{rec.tierLabel}</span>
+                                                </div>
+                                                <div class="slds-text-body_small slds-text-color_weak">
+                                                    {rec.primaryHandle} · {rec.niche}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Key Stats -->
+                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12 slds-m-bottom_x-small">
+                                        <div class="stats-row">
+                                            <div class="stat-item">
+                                                <span class="stat-label">Match</span>
+                                                <span class="stat-value match-highlight">{rec.matchFormatted}</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-label">IQ Score</span>
+                                                <span class="stat-value">{rec.scoreFormatted}</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-label">Eng.</span>
+                                                <span class="stat-value">{rec.engagementFormatted}</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-label">Rate</span>
+                                                <span class="stat-value">{rec.rateFormatted}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Invite Action -->
+                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12 slds-text-align_right">
+                                        <lightning-button
+                                            variant={rec.buttonVariant}
+                                            label={rec.buttonLabel}
+                                            icon-name={rec.buttonIcon}
+                                            data-id={rec.influencerId}
+                                            data-fee={rec.ratePerPost}
+                                            onclick={handleInvite}
+                                            disabled={rec.buttonDisabled}
+                                        ></lightning-button>
+                                    </div>
+                                </div>
+
+                                <!-- Reason Box -->
+                                <div class="reason-box slds-m-top_x-small">
+                                    <lightning-icon
+                                        icon-name="utility:info"
+                                        size="xx-small"
+                                        alternative-text="Why recommended"
+                                        class="slds-m-right_xx-small"
+                                    ></lightning-icon>
+                                    <span>{rec.reason}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Empty Recommendations State -->
+            <template lwc:else>
+                <div class="empty-state slds-p-around_large slds-text-align_center">
+                    <lightning-icon
+                        icon-name="utility:info_alt"
+                        size="medium"
+                        alternative-text="No recommendations"
+                        class="slds-m-bottom_x-small empty-icon"
+                    ></lightning-icon>
+                    <p class="slds-text-heading_small slds-m-bottom_xx-small">No Eligible Recommendations</p>
+                    <p class="slds-text-body_small slds-text-color_weak">{emptyMessage}</p>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

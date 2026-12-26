@@ -1,0 +1,95 @@
+<template>
+    <div class="charts-shell">
+        <template lwc:if={errorMessage}>
+            <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                <span class="slds-assistive-text">Error</span>
+                <h2>{errorMessage}</h2>
+            </div>
+        </template>
+
+        <template lwc:if={isLoading}>
+            <div class="slds-is-relative loading-box">
+                <lightning-spinner alternative-text="Loading chart analytics" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <div class="slds-grid slds-wrap slds-gutters">
+            <!-- 1. Score Distribution by Tier -->
+            <div class={halfColClass}>
+                <lightning-card title="Score Distribution by Tier" icon-name="standard:performance">
+                    <div class="slds-p-around_medium">
+                        <c-influence-iq-chart
+                            chart-type="doughnut"
+                            chart-data={tierChartData}
+                            chart-options={tierChartOptions}
+                            height="260"
+                            empty-message="No scored influencers yet."
+                            aria-label="Influencer score distribution by tier"
+                        ></c-influence-iq-chart>
+                    </div>
+                </lightning-card>
+            </div>
+
+            <!-- 2. Average Score Trend -->
+            <div class={trendColClass}>
+                <lightning-card title={trendCardTitle} icon-name="standard:metrics">
+                    <div slot="actions">
+                        <lightning-combobox
+                            name="trendDays"
+                            label="Range"
+                            variant="label-hidden"
+                            value={selectedDaysStr}
+                            options={dayRangeOptions}
+                            onchange={handleRangeChange}
+                            class="range-select"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-p-around_medium">
+                        <c-influence-iq-chart
+                            chart-type="line"
+                            chart-data={trendChartData}
+                            chart-options={trendChartOptions}
+                            height="260"
+                            empty-message="No Metric Snapshot trend records found for this date range."
+                            aria-label="Average InfluenceIQ score trend"
+                        ></c-influence-iq-chart>
+                    </div>
+                </lightning-card>
+            </div>
+
+            <!-- 3. Followers by Social Media Platform -->
+            <template lwc:if={showOrgCharts}>
+                <div class={halfColClass}>
+                    <lightning-card title="Followers by Platform" icon-name="standard:socialpost">
+                        <div class="slds-p-around_medium">
+                            <c-influence-iq-chart
+                                chart-type="bar"
+                                chart-data={platformChartData}
+                                chart-options={platformChartOptions}
+                                height="260"
+                                empty-message="No active social profiles found."
+                                aria-label="Followers by social media platform"
+                            ></c-influence-iq-chart>
+                        </div>
+                    </lightning-card>
+                </div>
+
+                <!-- 4. Campaign Performance Comparison -->
+                <div class={halfColClass}>
+                    <lightning-card title="Campaign Performance (Spend vs Revenue)" icon-name="standard:campaign">
+                        <div class="slds-p-around_medium">
+                            <c-influence-iq-chart
+                                chart-type="bar"
+                                chart-data={campaignChartData}
+                                chart-options={campaignChartOptions}
+                                height="260"
+                                empty-message="No brand campaigns with spend or revenue yet."
+                                aria-label="Campaign performance comparison"
+                            ></c-influence-iq-chart>
+                        </div>
+                    </lightning-card>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

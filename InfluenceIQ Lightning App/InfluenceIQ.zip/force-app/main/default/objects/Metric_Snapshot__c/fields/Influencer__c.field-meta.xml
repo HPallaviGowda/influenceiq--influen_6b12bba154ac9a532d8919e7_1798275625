@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Influencer__c</fullName>
+    <description>Parent influencer for this metric snapshot.</description>
+    <label>Influencer</label>
+    <referenceTo>Influencer__c</referenceTo>
+    <relationshipLabel>Metric Snapshots</relationshipLabel>
+    <relationshipName>Metric_Snapshots</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

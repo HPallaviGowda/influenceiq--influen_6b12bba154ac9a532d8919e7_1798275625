@@ -1,0 +1,150 @@
+<template>
+    <div class="dashboard-container">
+        <!-- Header Bar -->
+        <div class="slds-card slds-p-around_medium slds-m-bottom_medium header-card">
+            <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-grid_align-spread">
+                <div class="slds-col slds-grow slds-m-right_medium">
+                    <div class="slds-media slds-media_center">
+                        <div class="slds-media__figure">
+                            <lightning-icon
+                                icon-name="standard:insights"
+                                size="medium"
+                                alternative-text="InfluenceIQ"
+                            ></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <h1 class="slds-text-heading_medium header-title">InfluenceIQ Dashboard</h1>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                Live influencer scoring, audience reach, and brand campaign performance
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-col slds-no-flex slds-m-top_x-small">
+                    <lightning-button
+                        label="Refresh"
+                        icon-name="utility:refresh"
+                        onclick={handleRefresh}
+                        disabled={isBusy}
+                        class="slds-m-right_x-small"
+                    ></lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Recalculate Scores"
+                        icon-name="utility:sparkles"
+                        onclick={handleRecalculate}
+                        disabled={isBusy}
+                    ></lightning-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Banner -->
+        <template lwc:if={errorMessage}>
+            <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                <span class="slds-assistive-text">Error</span>
+                <h2>{errorMessage}</h2>
+            </div>
+        </template>
+
+        <!-- Loading Spinner -->
+        <template lwc:if={isLoading}>
+            <div class="slds-is-relative loading-box slds-m-bottom_medium">
+                <lightning-spinner alternative-text="Loading dashboard KPIs" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- KPI Cards -->
+        <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+            <template for:each={kpiCards} for:item="kpi">
+                <div
+                    key={kpi.key}
+                    class="slds-col slds-size_1-of-1 slds-small-size_1-of-2 slds-large-size_1-of-5 slds-m-bottom_small"
+                >
+                    <div class="kpi-card slds-box slds-p-around_medium" title={kpi.tooltip}>
+                        <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_x-small">
+                            <span class={kpi.iconClass}>
+                                <lightning-icon
+                                    icon-name={kpi.icon}
+                                    size="x-small"
+                                    variant="inverse"
+                                    alternative-text={kpi.label}
+                                ></lightning-icon>
+                            </span>
+                            <span class="kpi-label slds-m-left_x-small">{kpi.label}</span>
+                        </div>
+                        <div class="kpi-value">{kpi.value}</div>
+                        <div class="kpi-sublabel">{kpi.sublabel}</div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Tier & Platform Breakdown Cards -->
+        <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+            <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                <lightning-card title="Influencer Breakdown by Tier" icon-name="standard:reward">
+                    <div class="slds-p-around_medium">
+                        <template lwc:if={hasTierBreakdown}>
+                            <template for:each={tierRows} for:item="row">
+                                <div key={row.label} class="breakdown-row slds-m-bottom_small">
+                                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_xx-small">
+                                        <span class={row.badgeClass}>{row.label}</span>
+                                        <span class="slds-text-body_small">
+                                            <strong>{row.count}</strong> ({row.percentLabel})
+                                        </span>
+                                    </div>
+                                    <div class="bar-track">
+                                        <div class="bar-fill" style={row.barStyle}></div>
+                                    </div>
+                                </div>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-color_weak slds-text-align_center slds-p-vertical_medium">
+                                No tiered influencers found yet. Run score recalculation to assign tiers.
+                            </p>
+                        </template>
+                    </div>
+                </lightning-card>
+            </div>
+
+            <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                <lightning-card title="Audience Breakdown by Platform" icon-name="standard:socialpost">
+                    <div class="slds-p-around_medium">
+                        <template lwc:if={hasPlatformBreakdown}>
+                            <template for:each={platformRows} for:item="row">
+                                <div key={row.label} class="breakdown-row slds-m-bottom_small">
+                                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_xx-small">
+                                        <span class="platform-name">
+                                            {row.label}
+                                            <span class="slds-text-color_weak slds-m-left_xx-small">
+                                                ({row.profileLabel})
+                                            </span>
+                                        </span>
+                                        <span class="slds-text-body_small">
+                                            <strong>{row.followersFormatted}</strong> ({row.percentLabel})
+                                        </span>
+                                    </div>
+                                    <div class="bar-track">
+                                        <div class="bar-fill platform-bar" style={row.barStyle}></div>
+                                    </div>
+                                </div>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-color_weak slds-text-align_center slds-p-vertical_medium">
+                                No active social profiles linked yet.
+                            </p>
+                        </template>
+                    </div>
+                </lightning-card>
+            </div>
+        </div>
+
+        <!-- Embedded Chart.js Visualizations (optional when placed alongside standalone influencerScoreChart) -->
+        <template lwc:if={showEmbeddedCharts}>
+            <c-influencer-score-chart data-id="charts"></c-influencer-score-chart>
+        </template>
+    </div>
+</template>

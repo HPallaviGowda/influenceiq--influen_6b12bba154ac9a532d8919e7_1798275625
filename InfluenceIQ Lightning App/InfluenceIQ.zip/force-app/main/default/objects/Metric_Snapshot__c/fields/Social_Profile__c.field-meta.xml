@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Social_Profile__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Optional link to a specific social profile when recording a platform-level snapshot.</description>
+    <label>Social Profile</label>
+    <referenceTo>Social_Profile__c</referenceTo>
+    <relationshipLabel>Metric Snapshots</relationshipLabel>
+    <relationshipName>Metric_Snapshots</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
